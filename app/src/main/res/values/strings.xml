@@ -1,0 +1,32 @@
+<resources>
+    <string name="app_name">N-Graph</string>
+    <string name="tab_calc">CALC</string>
+    <string name="tab_graph">GRAPH</string>
+    <string name="plot_fx_to_graph">f(x) → GRAPH</string>
+    <string name="plot_y">PLOT y=…</string>
+    <string name="action_trace">TRACE</string>
+    <string name="action_glyph">GLYPH</string>
+    <string name="action_reset_zoom">1:1</string>
+    <string name="action_hide_keypad">СКРЫТЬ КЛАВ.</string>
+    <string name="action_show_keypad">КЛАВИАТУРА</string>
+    <string name="hint_enter_formula">введите формулу…</string>
+    <string name="action_add_function">+ ДОБАВИТЬ ФУНКЦИЮ (до 4)</string>
+    <string name="status_undefined">Не определено</string>
+    <string name="status_undefined_short">не опр.</string>
+    <string name="status_error">Ошибка</string>
+    <string name="status_contains_x_plot">Содержит x → нажмите PLOT</string>
+    <string name="cd_toggle_visibility">Переключить видимость графика</string>
+    <string name="cd_remove_function">Удалить функцию</string>
+    <string name="cd_zoom_in">Приблизить график</string>
+    <string name="cd_zoom_out">Отдалить график</string>
+    <string name="cd_reset_view">Сбросить масштаб графика</string>
+    <string name="cd_glyph_preview">Предпросмотр графика на задней матрице Nothing Phone (3) 25×25</string>
+    <string name="glyph_panel_title">GLYPH MATRIX 25×25</string>
+    <string name="glyph_axes_toggle">ОСИ</string>
+    <string name="glyph_status_connected">АКТИВНО • %1$d×%1$d LED</string>
+    <string name="glyph_status_connecting">ПОДКЛЮЧЕНИЕ…</string>
+    <string name="glyph_status_sdk_missing">ПРЕДПРОСМОТР (НЕТ SDK .AAR)</string>
+    <string name="glyph_status_unsupported">НЕТ СЕРВИСА NOTHING GLYPH</string>
+    <string name="glyph_status_error">ОШИБКА: %1$s</string>
+    <string name="glyph_sdk_hint">Чтобы выводить на задние LED Nothing Phone (3), поместите GlyphMatrixSDK.aar в app/libs/ и включите nt_glyph_interface_debug_enable.</string>
+</resources>

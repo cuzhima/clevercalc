@@ -1,0 +1,6 @@
+{
+  "name": "N-Graph",
+  "description": "Nothing OS styled scientific and graphing calculator for Android.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
