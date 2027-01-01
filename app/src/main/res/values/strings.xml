@@ -6,6 +6,7 @@
     <string name="plot_y">PLOT y=…</string>
     <string name="action_trace">TRACE</string>
     <string name="action_glyph">GLYPH</string>
+    <string name="action_root">f=0</string>
     <string name="action_reset_zoom">1:1</string>
     <string name="action_hide_keypad">СКРЫТЬ КЛАВ.</string>
     <string name="action_show_keypad">КЛАВИАТУРА</string>
@@ -14,7 +15,7 @@
     <string name="status_undefined">Не определено</string>
     <string name="status_undefined_short">не опр.</string>
     <string name="status_error">Ошибка</string>
-    <string name="status_contains_x_plot">Содержит x → нажмите PLOT</string>
+    <string name="status_contains_x_plot">Содержит x → PLOT или f=0</string>
     <string name="cd_toggle_visibility">Переключить видимость графика</string>
     <string name="cd_remove_function">Удалить функцию</string>
     <string name="cd_zoom_in">Приблизить график</string>
@@ -29,4 +30,38 @@
     <string name="glyph_status_unsupported">НЕТ СЕРВИСА NOTHING GLYPH</string>
     <string name="glyph_status_error">ОШИБКА: %1$s</string>
     <string name="glyph_sdk_hint">Чтобы выводить на задние LED Nothing Phone (3), поместите GlyphMatrixSDK.aar в app/libs/ и включите nt_glyph_interface_debug_enable.</string>
+
+    <!-- Calculator scientific categories & fractions -->
+    <string name="calc_fraction_mode">a/b</string>
+    <string name="calc_decimal_mode">DEC</string>
+    <string name="calc_solve_newton">NEWTON</string>
+    <string name="calc_cat_basic">ОСН</string>
+    <string name="calc_cat_powers">xⁿ/√</string>
+    <string name="calc_cat_logs">ЛОГ</string>
+    <string name="calc_cat_trig">ТРГ</string>
+    <string name="calc_cat_frac">ДРБ</string>
+    <string name="calc_ans_label">ANS=%1$s</string>
+    <string name="cd_toggle_fraction">Переключить показ результата в виде обыкновенной дроби</string>
+    <string name="cd_open_newton">Открыть решение уравнений методом Ньютона</string>
+
+    <!-- Newton solver sheet -->
+    <string name="newton_title">МЕТОД НЬЮТОНА</string>
+    <string name="newton_subtitle">xₙ₊₁ = xₙ − f(xₙ) / f′(xₙ)</string>
+    <string name="newton_equation_label">УРАВНЕНИЕ (f(x) = 0 или LHS = RHS)</string>
+    <string name="newton_guess_label">НАЧАЛЬНОЕ x₀</string>
+    <string name="newton_tolerance_label">ТОЧНОСТЬ ε</string>
+    <string name="newton_solve_btn">РЕШИТЬ</string>
+    <string name="newton_all_roots_btn">ВСЕ КОРНИ</string>
+    <string name="newton_to_graph_btn">НА ГРАФИК</string>
+    <string name="newton_to_calc_btn">В CALC</string>
+    <string name="newton_root_label">КОРЕНЬ (итераций: %1$d)</string>
+    <string name="newton_residual_label">f(x) = %1$s</string>
+    <string name="newton_steps_title">ШАГИ ИТЕРАЦИИ</string>
+    <string name="newton_all_roots_title">КОРНИ НА [−10, 10]</string>
+    <string name="newton_no_roots_found">Корни на [−10, 10] не найдены</string>
+    <string name="newton_close">ЗАКРЫТЬ</string>
+    <string name="newton_col_iter">k</string>
+    <string name="newton_col_x">xₖ</string>
+    <string name="newton_col_fx">f(xₖ)</string>
+    <string name="newton_col_dfx">f′(xₖ)</string>
 </resources>

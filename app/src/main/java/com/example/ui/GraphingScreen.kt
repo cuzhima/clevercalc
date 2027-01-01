@@ -87,7 +87,8 @@ fun GraphingScreen(
     onUpdateActiveExpression: (String) -> Unit,
     onToggleVisible: (Int) -> Unit,
     onAddFunction: () -> Unit,
-    onRemoveFunction: (Int) -> Unit
+    onRemoveFunction: (Int) -> Unit,
+    onSolveEquation: (String) -> Unit = {}
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val context = LocalContext.current
@@ -261,6 +262,15 @@ fun GraphingScreen(
                     highlighted = glyphEnabled,
                     testTag = "glyph_toggle",
                     onClick = { glyphEnabled = !glyphEnabled }
+                )
+                SmallActionChip(
+                    text = stringResource(R.string.action_root),
+                    highlighted = false,
+                    testTag = "graph_newton_button",
+                    onClick = {
+                        val activeExpr = functions.getOrNull(activeIndex)?.expression.orEmpty()
+                        onSolveEquation(activeExpr)
+                    }
                 )
             }
 

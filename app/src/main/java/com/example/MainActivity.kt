@@ -24,6 +24,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,10 +44,13 @@ import com.example.ui.CalcHistoryItem
 import com.example.ui.CalculatorScreen
 import com.example.ui.GraphFunction
 import com.example.ui.GraphingScreen
+import com.example.ui.NewtonSolverSheet
+import com.example.ui.PreviewEvaluation
+import com.example.ui.containsVariableX
+import com.example.ui.evaluatePreview
 import com.example.ui.formatNumber
 import com.example.ui.theme.GraphPalette
 import com.example.ui.theme.NothingGraphTheme
-import com.example.ui.tryEvaluatePreview
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -79,8 +83,13 @@ fun NothingGraphApp() {
     var angleMode by remember { mutableStateOf(AngleMode.RAD) }
 
     var calcExpr by remember { mutableStateOf("") }
-    var calcResult by remember { mutableStateOf("0") }
+    var calcPreview by remember { mutableStateOf(PreviewEvaluation(displayText = "0", numericValue = 0.0)) }
     var calcHistory by remember { mutableStateOf(listOf<CalcHistoryItem>()) }
+    var ansValue by remember { mutableDoubleStateOf(0.0) }
+    var showAsFraction by remember { mutableStateOf(false) }
+
+    var showNewtonSheet by remember { mutableStateOf(false) }
+    var newtonSeedEquation by remember { mutableStateOf("") }
 
     var functions by remember {
         mutableStateOf(
@@ -92,8 +101,22 @@ fun NothingGraphApp() {
     }
     var activeFnIndex by remember { mutableIntStateOf(0) }
 
-    BackHandler(enabled = currentTab == AppTab.GRAPH) {
+    BackHandler(enabled = currentTab == AppTab.GRAPH && !showNewtonSheet) {
         currentTab = AppTab.CALC
+    }
+
+    fun updateCalcExpr(newExpr: String, mode: AngleMode = angleMode, ans: Double = ansValue) {
+        calcExpr = newExpr
+        calcPreview = evaluatePreview(newExpr, mode, ans, containsXHint, undefinedLabel)
+    }
+
+    fun plotExpression(exprToPlot: String) {
+        val cleaned = exprToPlot.ifBlank { "x^2" }
+        val updated = functions.toMutableList()
+        val idx = activeFnIndex.coerceIn(0, updated.lastIndex)
+        updated[idx] = updated[idx].copy(expression = cleaned, visible = true)
+        functions = updated
+        currentTab = AppTab.GRAPH
     }
 
     Column(
@@ -111,7 +134,7 @@ fun NothingGraphApp() {
                 val nextMode = if (angleMode == AngleMode.RAD) AngleMode.DEG else AngleMode.RAD
                 angleMode = nextMode
                 if (calcExpr.isNotBlank()) {
-                    calcResult = tryEvaluatePreview(calcExpr, nextMode, containsXHint, undefinedLabel)
+                    calcPreview = evaluatePreview(calcExpr, nextMode, ansValue, containsXHint, undefinedLabel)
                 }
             }
         )
@@ -119,37 +142,54 @@ fun NothingGraphApp() {
         when (currentTab) {
             AppTab.CALC -> CalculatorScreen(
                 expr = calcExpr,
-                result = calcResult,
+                preview = calcPreview,
                 history = calcHistory,
                 angleMode = angleMode,
-                onExprChange = { newExpr ->
-                    calcExpr = newExpr
-                    calcResult = tryEvaluatePreview(newExpr, angleMode, containsXHint, undefinedLabel)
-                },
+                ansValue = ansValue,
+                showAsFraction = showAsFraction,
+                onToggleFractionMode = { showAsFraction = !showAsFraction },
+                onExprChange = { newExpr -> updateCalcExpr(newExpr) },
                 onEquals = {
                     if (calcExpr.isNotBlank()) {
-                        try {
-                            val valNum = MathEngine.evaluateOnce(calcExpr, angleMode)
-                            val formatted = formatNumber(valNum, undefinedLabel)
-                            calcHistory = (listOf(CalcHistoryItem(calcExpr, formatted)) + calcHistory).take(20)
-                            calcExpr = formatted
-                            calcResult = ""
-                        } catch (e: Exception) {
-                            calcResult = e.message ?: errorFallback
+                        if (calcExpr.contains("=") || containsVariableX(calcExpr)) {
+                            newtonSeedEquation = calcExpr
+                            showNewtonSheet = true
+                        } else {
+                            try {
+                                val valNum = MathEngine.evaluateOnce(calcExpr, angleMode, ansValue)
+                                val formatted = formatNumber(valNum, undefinedLabel)
+                                val frac = FractionConverter.toFraction(valNum)
+                                    ?.takeIf { it.isCleanFraction() }
+                                    ?.toSimpleString()
+                                if (valNum.isFinite()) {
+                                    ansValue = valNum
+                                }
+                                calcHistory = (listOf(CalcHistoryItem(calcExpr, formatted, frac)) + calcHistory).take(25)
+                                calcExpr = if (showAsFraction && frac != null) frac else formatted
+                                calcPreview = PreviewEvaluation(
+                                    displayText = "",
+                                    numericValue = valNum,
+                                    fractionText = frac
+                                )
+                            } catch (e: Exception) {
+                                calcPreview = PreviewEvaluation(
+                                    displayText = e.message ?: errorFallback,
+                                    isHintOrError = true
+                                )
+                            }
                         }
                     }
                 },
                 onClear = {
                     calcExpr = ""
-                    calcResult = "0"
+                    calcPreview = PreviewEvaluation(displayText = "0", numericValue = 0.0)
                 },
                 onSendToGraph = {
-                    val exprToPlot = calcExpr.ifBlank { "x^2" }
-                    val updated = functions.toMutableList()
-                    val idx = activeFnIndex.coerceIn(0, updated.lastIndex)
-                    updated[idx] = updated[idx].copy(expression = exprToPlot, visible = true)
-                    functions = updated
-                    currentTab = AppTab.GRAPH
+                    plotExpression(calcExpr)
+                },
+                onOpenNewtonSolver = {
+                    newtonSeedEquation = calcExpr
+                    showNewtonSheet = true
                 }
             )
 
@@ -185,9 +225,35 @@ fun NothingGraphApp() {
                     } else {
                         functions = listOf(functions[0].copy(expression = ""))
                     }
+                },
+                onSolveEquation = { activeExpr ->
+                    newtonSeedEquation = activeExpr
+                    showNewtonSheet = true
                 }
             )
         }
+    }
+
+    if (showNewtonSheet) {
+        NewtonSolverSheet(
+            initialEquation = newtonSeedEquation,
+            angleMode = angleMode,
+            ansValue = ansValue,
+            onDismiss = { showNewtonSheet = false },
+            onUseRootInCalc = { rootStr ->
+                val num = rootStr.toDoubleOrNull()
+                if (num != null && num.isFinite()) {
+                    ansValue = num
+                }
+                showNewtonSheet = false
+                currentTab = AppTab.CALC
+                updateCalcExpr(rootStr)
+            },
+            onPlotEquation = { exprToPlot ->
+                showNewtonSheet = false
+                plotExpression(exprToPlot)
+            }
+        )
     }
 }
 
